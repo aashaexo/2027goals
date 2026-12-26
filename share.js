@@ -95,10 +95,10 @@ async function renderBoard(font) {
   return canvas
 }
 
-function storyCanvas(board, texture) {
+function socialCanvas(board, texture, isStory) {
   const canvas = document.createElement('canvas')
-  canvas.width = 1080
-  canvas.height = 1920
+  canvas.width = isStory ? 1080 : 1440
+  canvas.height = isStory ? 1920 : 1440
   const ctx = canvas.getContext('2d')
   // Reserve space for Instagram's profile and reply controls.
   const scale = Math.min(canvas.width / board.width, 1440 / board.height)
@@ -239,7 +239,8 @@ export function setupSharing(state, notify, getTexture) {
       try {
         const board = await renderBoard(state.font)
         const isStory = button === story
-        const blob = await png(isStory ? storyCanvas(board, getTexture()) : board)
+        const image = button === download ? board : socialCanvas(board, getTexture(), isStory)
+        const blob = await png(image)
         const name = isStory ? 'my-2027-story.png' : 'my-2027-goals.png'
         const file = new File([blob], name, { type: 'image/png' })
         if (button === download) saveImage(file)
