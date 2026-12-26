@@ -4,6 +4,7 @@ const story = document.querySelector('#story')
 const caption = 'my goals for 2027'
 const dialog = document.querySelector('#share-dialog')
 const saveShare = document.querySelector('#save-share')
+const copyBoard = document.querySelector('#copy-board')
 const nativeShare = document.querySelector('#native-share')
 const openX = document.querySelector('#open-x')
 openX.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(caption)
@@ -133,29 +134,51 @@ function saveImage(file) {
 
 function configureFallback(file, isStory, url) {
   nativeShare.hidden = true
-  openX.hidden = isStory
   saveShare.textContent = isStory ? 'Save Story' : 'Download'
   saveShare.classList.toggle('pink', isStory)
-  saveShare.onclick = () => saveImage(file)
   if (isStory) {
+    saveShare.onclick = () => saveImage(file)
     instructions.textContent = 'Save the image to your phone, then choose it in Instagram Stories.'
     return
   }
-  instructions.textContent = 'Download your board, then attach it to your post on X.'
+
+  // X's web intent accepts the caption only. Prepare the PNG before offering the link.
+  function readyForX(message) {
+    instructions.textContent = message
+    copyBoard.hidden = true
+    openX.hidden = false
+    openX.focus()
+  }
+
+  saveShare.onclick = () => {
+    saveImage(file)
+    readyForX('Open X, then use the image button to attach my-2027-goals.png from Downloads.')
+  }
+  instructions.textContent = 'Download your board first. Then attach the image in X.'
   if (!navigator.clipboard?.write || !window.ClipboardItem) return
-  instructions.textContent = 'Copy the image, then paste it into your post on X.'
-  saveShare.textContent = 'Copy image'
-  saveShare.onclick = async () => {
+
+  copyBoard.hidden = false
+  instructions.textContent = 'Copy your board first. X fills in the caption, then you paste the image.'
+  copyBoard.onclick = async () => {
+    copyBoard.disabled = true
+    saveShare.disabled = true
     try {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })])
-      if (preview.src !== url) return
-      saveShare.textContent = 'Copied'
-      instructions.textContent = 'Open X and paste the image into your post.'
+      if (preview.src !== url || !dialog.open) return
+      const paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V'
+      const action = matchMedia('(pointer: coarse)').matches
+        ? 'press and hold after the caption and tap Paste'
+        : 'click after the caption and press ' + paste
+      readyForX('Image copied. Open X, then ' + action + ' to add your board.')
     } catch {
-      if (preview.src !== url) return
-      saveShare.textContent = 'Download'
-      saveShare.onclick = () => saveImage(file)
-      instructions.textContent = 'Download your board, then attach it to your post on X.'
+      if (preview.src !== url || !dialog.open) return
+      copyBoard.hidden = true
+      instructions.textContent = 'Copy failed. Download your board, then attach the image in X.'
+    } finally {
+      if (preview.src === url) {
+        copyBoard.disabled = false
+        saveShare.disabled = false
+      }
     }
   }
 }
@@ -163,6 +186,10 @@ function configureFallback(file, isStory, url) {
 function showShare(file, isStory) {
   const url = URL.createObjectURL(file)
   preview.src = url
+  copyBoard.hidden = true
+  copyBoard.disabled = false
+  saveShare.disabled = false
+  openX.hidden = true
   dialog.onclose = () => URL.revokeObjectURL(url)
   document.querySelector('#share-title').textContent = isStory ? 'Instagram Story' : 'Post on X'
   const captionElement = document.querySelector('#caption')
@@ -176,7 +203,6 @@ function showShare(file, isStory) {
     instructions.textContent = isStory
       ? 'Choose Instagram, then Stories in the share menu.'
       : 'Choose X in the share menu to post your board and caption.'
-    openX.hidden = true
     saveShare.classList.remove('pink')
     saveShare.textContent = isStory ? 'Save image' : 'Use browser'
     saveShare.onclick = isStory ? () => saveImage(file) : useBrowser
