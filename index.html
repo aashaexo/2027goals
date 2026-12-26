@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f9f6ee">
+  <title>Goalboard | My goals for 2027</title>
+  <meta name="description" content="Write your 2027 goals, decorate your board, and share it on X or Instagram Stories.">
+  <link rel="canonical" href="https://goalsfor2027.xyz/">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://goalsfor2027.xyz/">
+  <meta property="og:title" content="Goalboard | My goals for 2027">
+  <meta property="og:description" content="Write your 2027 goals, decorate your board, and share it on X or Instagram Stories.">
+  <meta property="og:image" content="https://goalsfor2027.xyz/assets/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="My goals for 2027 written on striped stationery with four stickers">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/caveat.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 46 45" aria-hidden="true">
+        <path d="M3 13Q19 15 43 10Q28 21 10 39Q14 21 21 3Q26 19 38 38Q18 26 3 13Z"/>
+      </svg>
+      Goalboard
+    </div>
+    <div class="actions">
+      <button id="download" aria-label="Download PNG" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span>Download</span>
+      </button>
+      <button id="share" class="dark" aria-label="Post on X" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="x"><path d="M18.9 2H22l-7.3 8.4L23.3 22h-6.8l-5.4-7.1L4.9 22H1.8l7.9-9.1L1.4 2h7l4.9 6.5L18.9 2Zm-1.2 18h1.9L7.4 3.9h-2L17.7 20Z"/></svg>
+        <span>Post<span class="network"> on X</span></span>
+      </button>
+      <button id="story" class="pink" aria-label="Share to Instagram Story" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+          <circle cx="12" cy="12" r="4.5"/>
+          <circle class="solid" cx="17.7" cy="6.5" r="1.3"/>
+        </svg>
+        <span><span class="network">Instagram </span>Story</span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="workspace">
+      <div class="hint" aria-hidden="true">Click to edit
+        <svg viewBox="0 0 102 56">
+          <path d="M7 4C1 37 37 56 94 36M78 29Q91 33 96 36L82 49"/>
+        </svg>
+      </div>
+      <section id="board" aria-label="My goals for 2027">
+        <canvas id="paper" width="1120" height="1400" aria-hidden="true"></canvas>
+        <div id="goals"></div>
+        <button id="add" hidden>+ Add goal</button>
+      </section>
+      <aside aria-label="Board tools">
+        <div class="toolbar">
+          <button data-panel="themes" aria-expanded="false" aria-controls="options">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20c2 0 2.5-1.6 1.7-3.3-1-2.1.4-4 2.4-4h2.2C21 14.7 22 13 22 11 22 6 17.5 2 12 2Z"/><g class="solid"><circle cx="6.5" cy="11.5" r="1.35"/><circle cx="10" cy="7" r="1.35"/><circle cx="15.5" cy="7.7" r="1.35"/></g></svg>
+            Theme
+          </button>
+          <button data-panel="fonts" aria-expanded="false" aria-controls="options">
+            <span class="letters" aria-hidden="true">Aa</span>Font
+          </button>
+          <button data-panel="stickers" aria-expanded="false" aria-controls="options">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 13.5A10.1 10.1 0 1 0 13.5 22Q20 20 21.8 13.5Z"/><path d="M13.5 22Q12 12 21.8 13.5M7 13q1 3 4 3"/><path stroke-width="2.7" d="M8.5 9h.1m5.9 0h.1"/></svg>
+            Stickers
+          </button>
+          <button id="reset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.5 10a8.7 8.7 0 1 1 .7 6"/></svg>
+            Reset
+          </button>
+        </div>
+        <div id="options" hidden>
+          <div id="themes" aria-label="Theme" hidden></div>
+          <div id="fonts" aria-label="Font" hidden></div>
+          <div id="stickers" aria-label="Stickers" hidden>
+            <div id="cutouts"></div>
+            <input id="photo" type="file" accept="image/*" hidden>
+            <button id="upload">Add photo</button>
+            <button id="remove-photo" hidden>Remove photo</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <dialog id="confirm-reset" aria-labelledby="reset-title">
+    <h2 id="reset-title">Start fresh?</h2>
+    <p>This clears your goals and resets the design.</p>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="reset" class="dark">Clear board</button>
+    </form>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    <h2 id="share-title"></h2>
+    <img id="preview" alt="Your finished goals board">
+    <div id="caption"></div>
+    <p id="instructions" aria-live="polite"></p>
+    <div class="actions">
+      <button id="save-share">Save image</button>
+      <button id="native-share" hidden>Share</button>
+      <a id="open-x" class="dark" rel="noopener noreferrer" target="_blank">Open X ↗</a>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+</body>
+</html>
